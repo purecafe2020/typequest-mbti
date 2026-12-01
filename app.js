@@ -333,3 +333,72 @@ function buildTypesGrid() {
 
 /* ---------- Init ---------- */
 buildTypesGrid();
+
+/* ---------- Share card (growth/viral) ---------- */
+function generateShareCard() {
+  const code = state.currentType;
+  if (!code || !TYPES[code]) return;
+  const p = TYPES[code];
+  const canvas = document.getElementById('shareCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // background gradient
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#0e1430'); g.addColorStop(1, '#1b2352');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  // gold border
+  ctx.strokeStyle = '#d9b86f'; ctx.lineWidth = 4;
+  ctx.strokeRect(24, 24, W - 48, H - 48);
+
+  ctx.textAlign = 'center';
+  // brand
+  ctx.fillStyle = '#d9b86f'; ctx.font = '600 26px Georgia';
+  ctx.fillText('TYPEQUEST', W/2, 100);
+  ctx.font = '18px Georgia'; ctx.fillStyle = '#a8a6c8';
+  ctx.fillText('Discover your true personality', W/2, 140);
+
+  // big type code
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 150px Georgia';
+  ctx.fillText(code, W/2, 330);
+
+  // name
+  ctx.fillStyle = '#d9b86f'; ctx.font = 'italic 42px Georgia';
+  ctx.fillText(p.name, W/2, 410);
+
+  // tagline (wrap)
+  ctx.fillStyle = '#e8e6f5'; ctx.font = '26px Georgia';
+  wrapText(ctx, p.tagline, W/2, 480, W - 140, 40);
+
+  // divider
+  ctx.strokeStyle = 'rgba(217,184,111,.4)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(120, 720); ctx.lineTo(W-120, 720); ctx.stroke();
+
+  // CTA watermark
+  ctx.fillStyle = '#d9b86f'; ctx.font = 'bold 28px Georgia';
+  ctx.fillText('Find your type — free test', W/2, 800);
+  ctx.fillStyle = '#a8a6c8'; ctx.font = '22px Georgia';
+  ctx.fillText('mbti.879879.xyz', W/2, 845);
+
+  // download
+  try {
+    const link = document.createElement('a');
+    link.download = 'typequest-' + code + '.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch (e) { console.warn('share card download failed', e); }
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = String(text).split(' ');
+  let line = '', yy = y;
+  for (let i = 0; i < words.length; i++) {
+    const test = line + words[i] + ' ';
+    if (ctx.measureText(test).width > maxWidth && i > 0) {
+      ctx.fillText(line.trim(), x, yy); line = words[i] + ' '; yy += lineHeight;
+    } else { line = test; }
+  }
+  ctx.fillText(line.trim(), x, yy);
+}
