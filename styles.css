@@ -674,3 +674,10 @@ body {
 .premium-content {
   animation: fadeUp 0.5s ease;
 }
+
+/* ===== Unlock via PayPal link + code (static, no backend) ===== */
+.unlock-paypal{display:inline-block;background:#ffc439;color:#111;text-decoration:none;border-radius:8px;padding:12px 28px;font-weight:700;margin:14px 0 6px;font-size:15px}
+.unlock-code-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:center}
+.unlock-code-row input{flex:1;min-width:180px;padding:10px 12px;border:1px solid rgba(217,184,111,.35);border-radius:8px;background:rgba(255,255,255,.05);color:#fff;font-size:14px;font-family:inherit}
+.unlock-code-row button{background:var(--accent2,#3f5a4a);color:#fff;border:none;border-radius:8px;padding:10px 20px;font-size:14px;cursor:pointer}
+#unlockMsg{margin-top:8px}

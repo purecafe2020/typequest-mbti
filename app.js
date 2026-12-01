@@ -3,7 +3,31 @@
    ============================================================= */
 
 // ===== CONFIG =====
-// Same-origin via Cloudflare Worker: mbti.879879.xyz/api/*
+// Premium unlock: static-site friendly (PayPal link + code, no backend)
+// Valid codes (plaintext) are sent by the owner after payment. Only hashes live here.
+// Current codes: QUEST-2026-ALPHA / QUEST-2026-BETA / QUEST-2026-GAMMA
+var CODE_HASHES = ["775f5ec1", "41adfd97", "77c5dd7e"];
+var PAYMENT_URL = "https://www.paypal.com/ncp/payment/F7Y5J7URYJAY6";
+
+function djb2(s) {
+  var x = 5381;
+  for (var i = 0; i < s.length; i++) { x = (((x << 5) + x) + s.charCodeAt(i)) >>> 0; }
+  return ("00000000" + x.toString(16)).slice(-8);
+}
+function verifyUnlockCode() {
+  var inp = document.getElementById('unlockCode');
+  var msg = document.getElementById('unlockMsg');
+  if (!inp) return;
+  var raw = inp.value.trim().toUpperCase();
+  if (raw && CODE_HASHES.indexOf(djb2(raw)) >= 0) {
+    localStorage.setItem('tq_premium', 'true');
+    state.premiumUnlocked = true;
+    if (msg) msg.textContent = 'Unlocked! Loading your full report…';
+    setTimeout(function () { location.reload(); }, 600);
+  } else {
+    if (msg) msg.textContent = 'Invalid code. Please check and retry.';
+  }
+}
 const API_BASE = '';
 
 const state = {
@@ -132,17 +156,9 @@ function computeResult() {
 }
 
 function checkPremiumStatus() {
-  // 1. 检查 localStorage 标记
+  // 只认通过解锁码验证后写入的 localStorage 标记（不再用可伪造的 URL 参数）
   if (localStorage.getItem('tq_premium') === 'true') {
     state.premiumUnlocked = true;
-  }
-  // 2. 检查 URL 参数（PayPal 付款成功后回跳带的）
-  const params = new URLSearchParams(location.search);
-  if (params.get('paid') === 'true' || params.get('subscribed') === 'true') {
-    state.premiumUnlocked = true;
-    localStorage.setItem('tq_premium', 'true');
-    // 清理 URL
-    history.replaceState({}, '', location.pathname);
   }
 }
 
@@ -203,30 +219,9 @@ function renderResult(type, breakdown) {
 let paypalLoaded = false;
 
 async function initPayPalButtons(type) {
-  // 已解锁就跳过
-  if (state.premiumUnlocked) return;
-
-  try {
-    // 1. 从后端拿 PayPal client_id
-    const configRes = await fetch(`${API_BASE}/api/config`);
-    if (!configRes.ok) throw new Error('Backend not available');
-    const { paypal_client_id, paypal_env } = await configRes.json();
-
-    if (!paypal_client_id) {
-      showPayPalHint('PayPal 未配置。请在 server/.env 中设置 PAYPAL_CLIENT_ID');
-      return;
-    }
-
-    // 2. 动态加载 PayPal JS SDK
-    await loadPayPalSDK(paypal_client_id);
-    paypalLoaded = true;
-
-    // 3. 渲染 Smart Buttons
-    renderPayPalButtons(type);
-  } catch (err) {
-    console.warn('PayPal init failed:', err.message);
-    showPayPalHint('支付服务暂不可用（请确保后端已启动：npm run dev）');
-  }
+  // Payment now uses a direct PayPal link in the HTML (no backend needed).
+  // Unlocking is done via the code input + verifyUnlockCode().
+  return;
 }
 
 function loadPayPalSDK(clientId) {
