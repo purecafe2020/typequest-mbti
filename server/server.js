@@ -73,7 +73,7 @@ async function getPaypalToken() {
   return cachedToken.value;
 }
 
-// ============ 1. 创建一次性订单（$4.99） ============
+// ============ 1. 创建一次性订单（$19.99） ============
 app.post('/api/create-order', async (req, res) => {
   try {
     const { typeId } = req.body; // 用户的 MBTI 类型，记录一下
@@ -88,7 +88,7 @@ app.post('/api/create-order', async (req, res) => {
           custom_id: typeId || '',
           amount: {
             currency_code: 'USD',
-            value: '4.99',
+            value: '19.99',
           },
         },
       ],
@@ -123,7 +123,7 @@ app.post('/api/create-order', async (req, res) => {
       order_id: data.id,
       status: data.status,
       type_id: typeId || null,
-      amount: '4.99',
+      amount: '19.99',
       created_at: new Date().toISOString(),
     });
     saveDB(db);
