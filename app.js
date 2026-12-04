@@ -28,7 +28,6 @@ function verifyUnlockCode() {
     if (msg) msg.textContent = 'Invalid code. Please check and retry.';
   }
 }
-// Backend (temporary Railway — switch to CF Worker /api/* once bound)
 const API_BASE = 'https://typequest-mbti-production.up.railway.app';
 
 const state = {
@@ -222,22 +221,16 @@ let paypalLoaded = false;
 async function initPayPalButtons(type) {
   try {
     if (state.premiumUnlocked) return;
-    // 1. 从后端拿 PayPal client_id
     const configRes = await fetch(`${API_BASE}/api/config`);
     if (!configRes.ok) throw new Error('Backend unreachable');
     const { paypal_client_id } = await configRes.json();
-    if (!paypal_client_id) {
-      showPayPalHint('PayPal 未配置。');
-      return;
-    }
-    // 2. 动态加载 PayPal JS SDK
+    if (!paypal_client_id) { showPayPalHint('PayPal 未配置'); return; }
     await loadPayPalSDK(paypal_client_id);
     paypalLoaded = true;
-    // 3. 渲染 Smart Buttons
     renderPayPalButtons(type);
   } catch (err) {
     console.warn('PayPal init failed:', err.message);
-    showPayPalHint('支付服务暂不可用。');
+    showPayPalHint('支付服务暂不可用');
   }
 }
 

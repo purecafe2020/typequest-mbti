@@ -1,4 +1,4 @@
-/* ======================== TYPEQUEST — STYLES ======================== */
+﻿/* ======================== TYPEQUEST — STYLES ======================== */
 
 *,
 *::before,
@@ -41,7 +41,7 @@ html {
 }
 
 body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;
@@ -118,7 +118,7 @@ body {
   align-items: center;
 }
 .logo {
-  font-family: 'Playfair Display', serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: 22px;
   font-weight: 700;
   color: var(--text);
@@ -183,7 +183,7 @@ body {
   border-color: rgba(6, 182, 212, 0.3);
 }
 .hero-title {
-  font-family: 'Playfair Display', serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: clamp(40px, 7vw, 78px);
   font-weight: 800;
   line-height: 1.05;
@@ -216,7 +216,7 @@ body {
 }
 .stat { text-align: center; }
 .stat-num {
-  font-family: 'Playfair Display', serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: 32px;
   font-weight: 700;
   background: var(--grad-1);
@@ -323,7 +323,7 @@ body {
   to   { opacity: 1; transform: translateY(0); }
 }
 .question-text {
-  font-family: 'Playfair Display', serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: 26px;
   font-weight: 700;
   line-height: 1.35;
@@ -389,7 +389,7 @@ body {
   padding: 40px 0 60px;
 }
 .result-type {
-  font-family: 'Playfair Display', serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: clamp(64px, 14vw, 140px);
   font-weight: 800;
   line-height: 1;
@@ -513,7 +513,7 @@ body {
 
 /* ======================== 16 TYPES PAGE ======================== */
 .section-title {
-  font-family: 'Playfair Display', serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: 42px;
   font-weight: 800;
   text-align: center;
@@ -547,7 +547,7 @@ body {
   border-color: rgba(139, 92, 246, 0.4);
 }
 .type-card .code {
-  font-family: 'Playfair Display', serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: 28px;
   font-weight: 800;
   background: var(--grad-1);
@@ -612,7 +612,7 @@ body {
   margin-bottom: 12px;
 }
 .lock-overlay h3 {
-  font-family: 'Playfair Display', serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: 24px;
   font-weight: 700;
   margin-bottom: 10px;
@@ -639,7 +639,7 @@ body {
   min-width: 140px;
 }
 .price-amount {
-  font-family: 'Playfair Display', serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: 28px;
   font-weight: 800;
   background: var(--grad-1);
@@ -674,3 +674,11 @@ body {
 .premium-content {
   animation: fadeUp 0.5s ease;
 }
+
+/* ===== Unlock via PayPal link + code (static, no backend) ===== */
+.unlock-paypal{display:inline-block;background:#ffc439;color:#111;text-decoration:none;border-radius:8px;padding:12px 28px;font-weight:700;margin:14px 0 6px;font-size:15px}
+.unlock-code-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:center}
+.unlock-code-row input{flex:1;min-width:180px;padding:10px 12px;border:1px solid rgba(217,184,111,.35);border-radius:8px;background:rgba(255,255,255,.05);color:#fff;font-size:14px;font-family:inherit}
+.unlock-code-row button{background:var(--accent2,#3f5a4a);color:#fff;border:none;border-radius:8px;padding:10px 20px;font-size:14px;cursor:pointer}
+#unlockMsg{margin-top:8px}
+

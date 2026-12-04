@@ -3,15 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="google-site-verification" content="oXJtr21vHwk0Q4dIBA9YTlirvCNlPL7mlC63oqKPKZE" />
 <title>TypeQuest — Discover Your True Personality</title>
 <meta name="description" content="Take our free MBTI-inspired personality test and uncover your true type. 30 questions, 5 minutes, 16 personality types." />
 <meta property="og:title" content="TypeQuest — Discover Your True Personality" />
 <meta property="og:description" content="Free MBTI-inspired personality test. Find your type in 5 minutes." />
 <meta property="og:type" content="website" />
 <link rel="stylesheet" href="styles.css" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
 </head>
 <body>
 
@@ -137,6 +135,8 @@
       <h1 class="result-type" id="resultType">—</h1>
       <p class="result-name" id="resultName">—</p>
       <p class="result-tagline" id="resultTagline">—</p>
+      <button class="btn btn-ghost" id="btnShareCard" onclick="generateShareCard()" style="margin-top:14px;">📲 Share your result card</button>
+      <canvas id="shareCanvas" width="800" height="1000" style="display:none;"></canvas>
     </div>
 
     <!-- 4 dimensions breakdown -->
@@ -163,17 +163,17 @@
           <p>Get your ideal career paths, relationship compatibility, and growth roadmap.</p>
           <div class="pricing-row">
             <div class="price-option">
-              <div class="price-amount">$4.99</div>
+              <div class="price-amount">$19.99</div>
               <div class="price-desc">One-time · Full Report</div>
             </div>
-            <div class="price-divider">or</div>
-            <div class="price-option">
-              <div class="price-amount">$3.99<span class="price-per">/mo</span></div>
-              <div class="price-desc">Monthly · Premium Access</div>
-            </div>
           </div>
-          <div id="paypal-button-container"></div>
-          <p class="secure-note">🔒 Secure payments via PayPal · No account required</p>
+          <a class="unlock-paypal" href="https://www.paypal.com/ncp/payment/F7Y5J7URYJAY6" target="_blank" rel="noopener">Pay with PayPal →</a>
+          <p class="secure-note">🔒 Secure payment via PayPal · No account required</p>
+          <div class="unlock-code-row">
+            <input type="text" id="unlockCode" placeholder="Enter your unlock code" />
+            <button onclick="verifyUnlockCode()">Unlock</button>
+          </div>
+          <p id="unlockMsg" class="secure-note"></p>
         </div>
       </div>
     </div>
