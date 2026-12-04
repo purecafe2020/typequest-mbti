@@ -3,8 +3,8 @@
    ============================================================= */
 
 // ===== CONFIG =====
-// Same-origin via Cloudflare Worker: mbti.879879.xyz/api/*
-const API_BASE = '';
+// Backend (temporary Railway — will switch to Cloudflare Worker /api/* once bound)
+const API_BASE = 'https://typequest-mbti-production.up.railway.app';
 
 const state = {
   current: 0,
