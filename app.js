@@ -3,7 +3,32 @@
    ============================================================= */
 
 // ===== CONFIG =====
-// Backend (temporary Railway — will switch to Cloudflare Worker /api/* once bound)
+// Premium unlock: static-site friendly (PayPal link + code, no backend)
+// Valid codes (plaintext) are sent by the owner after payment. Only hashes live here.
+// Current codes: QUEST-2026-ALPHA / QUEST-2026-BETA / QUEST-2026-GAMMA
+var CODE_HASHES = ["775f5ec1", "41adfd97", "77c5dd7e"];
+var PAYMENT_URL = "https://www.paypal.com/ncp/payment/F7Y5J7URYJAY6";
+
+function djb2(s) {
+  var x = 5381;
+  for (var i = 0; i < s.length; i++) { x = (((x << 5) + x) + s.charCodeAt(i)) >>> 0; }
+  return ("00000000" + x.toString(16)).slice(-8);
+}
+function verifyUnlockCode() {
+  var inp = document.getElementById('unlockCode');
+  var msg = document.getElementById('unlockMsg');
+  if (!inp) return;
+  var raw = inp.value.trim().toUpperCase();
+  if (raw && CODE_HASHES.indexOf(djb2(raw)) >= 0) {
+    localStorage.setItem('tq_premium', 'true');
+    state.premiumUnlocked = true;
+    if (msg) msg.textContent = 'Unlocked! Loading your full report…';
+    setTimeout(function () { location.reload(); }, 600);
+  } else {
+    if (msg) msg.textContent = 'Invalid code. Please check and retry.';
+  }
+}
+// Backend (temporary Railway — switch to CF Worker /api/* once bound)
 const API_BASE = 'https://typequest-mbti-production.up.railway.app';
 
 const state = {
@@ -132,17 +157,9 @@ function computeResult() {
 }
 
 function checkPremiumStatus() {
-  // 1. 检查 localStorage 标记
+  // 只认通过解锁码验证后写入的 localStorage 标记（不再用可伪造的 URL 参数）
   if (localStorage.getItem('tq_premium') === 'true') {
     state.premiumUnlocked = true;
-  }
-  // 2. 检查 URL 参数（PayPal 付款成功后回跳带的）
-  const params = new URLSearchParams(location.search);
-  if (params.get('paid') === 'true' || params.get('subscribed') === 'true') {
-    state.premiumUnlocked = true;
-    localStorage.setItem('tq_premium', 'true');
-    // 清理 URL
-    history.replaceState({}, '', location.pathname);
   }
 }
 
@@ -203,29 +220,24 @@ function renderResult(type, breakdown) {
 let paypalLoaded = false;
 
 async function initPayPalButtons(type) {
-  // 已解锁就跳过
-  if (state.premiumUnlocked) return;
-
   try {
+    if (state.premiumUnlocked) return;
     // 1. 从后端拿 PayPal client_id
     const configRes = await fetch(`${API_BASE}/api/config`);
-    if (!configRes.ok) throw new Error('Backend not available');
-    const { paypal_client_id, paypal_env } = await configRes.json();
-
+    if (!configRes.ok) throw new Error('Backend unreachable');
+    const { paypal_client_id } = await configRes.json();
     if (!paypal_client_id) {
-      showPayPalHint('PayPal 未配置。请在 server/.env 中设置 PAYPAL_CLIENT_ID');
+      showPayPalHint('PayPal 未配置。');
       return;
     }
-
     // 2. 动态加载 PayPal JS SDK
     await loadPayPalSDK(paypal_client_id);
     paypalLoaded = true;
-
     // 3. 渲染 Smart Buttons
     renderPayPalButtons(type);
   } catch (err) {
     console.warn('PayPal init failed:', err.message);
-    showPayPalHint('支付服务暂不可用（请确保后端已启动：npm run dev）');
+    showPayPalHint('支付服务暂不可用。');
   }
 }
 
@@ -333,3 +345,72 @@ function buildTypesGrid() {
 
 /* ---------- Init ---------- */
 buildTypesGrid();
+
+/* ---------- Share card (growth/viral) ---------- */
+function generateShareCard() {
+  const code = state.currentType;
+  if (!code || !TYPES[code]) return;
+  const p = TYPES[code];
+  const canvas = document.getElementById('shareCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // background gradient
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#0e1430'); g.addColorStop(1, '#1b2352');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  // gold border
+  ctx.strokeStyle = '#d9b86f'; ctx.lineWidth = 4;
+  ctx.strokeRect(24, 24, W - 48, H - 48);
+
+  ctx.textAlign = 'center';
+  // brand
+  ctx.fillStyle = '#d9b86f'; ctx.font = '600 26px Georgia';
+  ctx.fillText('TYPEQUEST', W/2, 100);
+  ctx.font = '18px Georgia'; ctx.fillStyle = '#a8a6c8';
+  ctx.fillText('Discover your true personality', W/2, 140);
+
+  // big type code
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 150px Georgia';
+  ctx.fillText(code, W/2, 330);
+
+  // name
+  ctx.fillStyle = '#d9b86f'; ctx.font = 'italic 42px Georgia';
+  ctx.fillText(p.name, W/2, 410);
+
+  // tagline (wrap)
+  ctx.fillStyle = '#e8e6f5'; ctx.font = '26px Georgia';
+  wrapText(ctx, p.tagline, W/2, 480, W - 140, 40);
+
+  // divider
+  ctx.strokeStyle = 'rgba(217,184,111,.4)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(120, 720); ctx.lineTo(W-120, 720); ctx.stroke();
+
+  // CTA watermark
+  ctx.fillStyle = '#d9b86f'; ctx.font = 'bold 28px Georgia';
+  ctx.fillText('Find your type — free test', W/2, 800);
+  ctx.fillStyle = '#a8a6c8'; ctx.font = '22px Georgia';
+  ctx.fillText('mbti.879879.xyz', W/2, 845);
+
+  // download
+  try {
+    const link = document.createElement('a');
+    link.download = 'typequest-' + code + '.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch (e) { console.warn('share card download failed', e); }
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = String(text).split(' ');
+  let line = '', yy = y;
+  for (let i = 0; i < words.length; i++) {
+    const test = line + words[i] + ' ';
+    if (ctx.measureText(test).width > maxWidth && i > 0) {
+      ctx.fillText(line.trim(), x, yy); line = words[i] + ' '; yy += lineHeight;
+    } else { line = test; }
+  }
+  ctx.fillText(line.trim(), x, yy);
+}
